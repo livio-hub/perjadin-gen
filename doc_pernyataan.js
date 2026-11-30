@@ -38,15 +38,17 @@ function renderSuratPernyataanPage(d) {
       <p style="text-align:justify;line-height:1.8;">
         Demikian pernyataan ini saya buat dengan sebenar-benarnya untuk dipergunakan sebagaimana mestinya. Apabila terdapat kekeliruan dalam pertanggungjawaban SPD dan mengakibatkan kerugian negara, saya bersedia dituntut sesuai peraturan yang berlaku dan mengembalikan biaya transpor lokal yang sudah terlanjur saya terima ke kas negara.
       </p>
-      <div style="display:flex;margin-top:42px;">
-        <div style="flex:1;"></div>
-        <div style="flex:1;text-align:center;">
-          <div>Pangkal Pinang, ${escHtml(d.tgl_dok)}</div>
-          <div>Pelaksana Perjalanan Dinas </div>
-          <div class="ttd-space"></div>
-          <div>${escHtml(d.nama)}</div>
-        </div>
-      </div>
+      <table class="ttd-table" style="width:100%;border-collapse:collapse;margin-top:42px;table-layout:fixed;">
+        <tr>
+          <td style="width:50%;border:none;padding:0;"></td>
+          <td style="width:50%;vertical-align:top;text-align:center;border:none;padding:0;">
+            <div>Pangkal Pinang, ${escHtml(d.tgl_dok)}</div>
+            <div>Pelaksana Perjalanan Dinas </div>
+            <p class="ttd-space">&nbsp;</p>
+            <div class="ttd-nama">${escHtml(d.nama)}</div>
+          </td>
+        </tr>
+      </table>
     </div>
   `;
 }

@@ -25,9 +25,9 @@ function renderDprPage(d) {
             <td style="text-align:center;">1</td>
             <td>${escHtml(d.uraian_biaya)}</td>
             <td>
-              <table style="width:100%;border:none;">
+              <table class="no-border-table" style="width:100%;border-collapse:collapse;border:none;">
                 <tr>
-                  <td style="border:none;padding:0 2px;">Rp</td>
+                  <td style="border:none;padding:0 2px;text-align:left;">Rp</td>
                   <td style="border:none;padding:0 2px;text-align:right;">${escHtml(d.biaya_fmt)},-</td>
                 </tr>
               </table>
@@ -37,9 +37,9 @@ function renderDprPage(d) {
             <td></td>
             <td style="text-align:center;font-weight:bold;">Jumlah</td>
             <td>
-              <table style="width:100%;border:none;">
+              <table class="no-border-table" style="width:100%;border-collapse:collapse;border:none;">
                 <tr>
-                  <td style="border:none;padding:0 2px;font-weight:bold;">Rp</td>
+                  <td style="border:none;padding:0 2px;text-align:left;font-weight:bold;">Rp</td>
                   <td style="border:none;padding:0 2px;text-align:right;font-weight:bold;">${escHtml(d.biaya_fmt)},-</td>
                 </tr>
               </table>
@@ -51,23 +51,25 @@ function renderDprPage(d) {
         2. Jumlah uang tersebut pada angka 1 di atas benar-benar dikeluarkan untuk pelaksanaan Perjalanan Dinas dimaksud dan apabila di kemudian hari terdapat kelebihan atas pembayaran, kami bersedia untuk menyetorkan kelebihan tersebut ke Kas Negara.
       </p>
       <p>Demikian pernyataan ini kami buat dengan sebenarnya, untuk dipergunakan sebagaimana mestinya,</p>
-      <div class="ttd-grid-2">
-        <div class="ttd-box">
-          <div>Mengetahui/menyetujui</div>
-          <div>Pejabat Pembuat Komitmen</div>
-          <div>BPS Kota Pangkal Pinang</div>
-          <div class="ttd-space"></div>
-          <div><strong><u>${escHtml(d.ppk_nama)}</u></strong></div>
-          <div>NIP. ${escHtml(d.ppk_nip)}</div>
-        </div>
-        <div class="ttd-box">
-          <div>Pangkal Pinang, ${escHtml(d.tgl_dok)}</div>
-          <div>Pelaksana SPD,</div>
-          <div class="ttd-space"></div>
-          <div style="margin-top:18px;"><strong><u>${escHtml(d.nama)}</u></strong></div>
-          <div>    NIP. ${escHtml(d.nip)}</div>
-        </div>
-      </div>
+      <table class="ttd-table" style="width:100%;border-collapse:collapse;margin-top:28px;table-layout:fixed;">
+        <tr>
+          <td style="width:50%;vertical-align:top;border:none;padding:0 10px 0 0;">
+            <div>Mengetahui/menyetujui</div>
+            <div>Pejabat Pembuat Komitmen</div>
+            <div>BPS Kota Pangkal Pinang</div>
+            <p class="ttd-space">&nbsp;</p>
+            <div class="ttd-nama"><strong><u>${escHtml(d.ppk_nama)}</u></strong></div>
+            <div>NIP. ${escHtml(d.ppk_nip)}</div>
+          </td>
+          <td style="width:50%;vertical-align:top;border:none;padding:0 0 0 24px;">
+            <div>Pangkal Pinang, ${escHtml(d.tgl_dok)}</div>
+            <div>Pelaksana SPD,</div>
+            <p class="ttd-space">&nbsp;</p>
+            <div class="ttd-nama" style="margin-top:14px;"><strong><u>${escHtml(d.nama)}</u></strong></div>
+            <div>&nbsp;&nbsp;&nbsp;&nbsp;NIP. ${escHtml(d.nip)}</div>
+          </td>
+        </tr>
+      </table>
     </div>
   `;
 }
@@ -75,10 +77,16 @@ function renderDprPage(d) {
 function renderKuitansiPage(d) {
   return `
     <div class="a4-page" data-doc-type="dpr">
-      <div class="kop-kuitansi">
-        ${getBpsLogoSvg()}
-        <div class="kop-kuitansi-title">BPS KOTA PANGKAL PINANG</div>
-      </div>
+      <table class="kop-table" style="width:100%;border-collapse:collapse;border-bottom:2px solid #000;margin-bottom:14px;">
+        <tr>
+          <td style="width:74px;vertical-align:middle;padding:0 10px 8px 0;border:none;">
+            <span class="kop-kuitansi">${getBpsLogoSvg()}</span>
+          </td>
+          <td style="vertical-align:middle;padding:0 0 8px 0;border:none;">
+            <div class="kop-kuitansi-title">BPS KOTA PANGKAL PINANG</div>
+          </td>
+        </tr>
+      </table>
       <div class="doc-heading" style="font-size:16pt;font-weight:bold;">KUITANSI</div>
       <table class="meta-table">
         <tr><td class="meta-label">Sudah  terima  dari</td><td class="meta-colon">:</td><td>Kuasa Pengguna Anggaran/Pejabat Pembuat Komitmen BPS Kota Pangkal Pinang</td></tr>
@@ -88,29 +96,31 @@ function renderKuitansiPage(d) {
         <tr><td class="meta-label">Berdasarkan ST No.</td><td class="meta-colon">:</td><td>${escHtml(d.no_st)}</td></tr>
         <tr><td class="meta-label">Tanggal</td><td class="meta-colon">:</td><td>${escHtml(d.tgl_st)}</td></tr>
       </table>
-      <div class="ttd-grid-3" style="margin-top:44px;">
-        <div class="ttd-box">
-          <div>Setuju Dibayar</div>
-          <div style="padding-left:18px;">Pejabat Pembuat Komitmen</div>
-          <div class="ttd-space"></div>
-          <div style="padding-left:18px;"><strong><u>${escHtml(d.ppk_nama)}</u></strong></div>
-          <div style="padding-left:18px;">NIP. ${escHtml(d.ppk_nip)}</div>
-        </div>
-        <div class="ttd-box">
-          <div>Lunas Dibayar</div>
-          <div style="padding-left:18px;">Bendahara Pengeluaran</div>
-          <div class="ttd-space"></div>
-          <div style="padding-left:18px;"><strong><u>${escHtml(d.bendahara_nama)}</u></strong></div>
-          <div style="padding-left:18px;">NIP. ${escHtml(d.bendahara_nip)}</div>
-        </div>
-        <div class="ttd-box">
-          <div>Pangkal Pinang, ${escHtml(d.tgl_dok)}</div>
-          <div style="padding-left:18px;">Yang Menerima,</div>
-          <div class="ttd-space"></div>
-          <div style="padding-left:18px;"><strong><u>${escHtml(d.nama)}</u></strong></div>
-          <div style="padding-left:18px;">NIP. ${escHtml(d.nip)}</div>
-        </div>
-      </div>
+      <table class="ttd-table" style="width:100%;border-collapse:collapse;margin-top:44px;table-layout:fixed;">
+        <tr>
+          <td style="width:33.33%;vertical-align:top;border:none;padding:0 6px 0 0;">
+            <div>Setuju Dibayar</div>
+            <div style="padding-left:14px;">Pejabat Pembuat Komitmen</div>
+            <p class="ttd-space">&nbsp;</p>
+            <div class="ttd-nama" style="padding-left:14px;"><strong><u>${escHtml(d.ppk_nama)}</u></strong></div>
+            <div style="padding-left:14px;">NIP. ${escHtml(d.ppk_nip)}</div>
+          </td>
+          <td style="width:33.33%;vertical-align:top;border:none;padding:0 6px;">
+            <div>Lunas Dibayar</div>
+            <div style="padding-left:14px;">Bendahara Pengeluaran</div>
+            <p class="ttd-space">&nbsp;</p>
+            <div class="ttd-nama" style="padding-left:14px;"><strong><u>${escHtml(d.bendahara_nama)}</u></strong></div>
+            <div style="padding-left:14px;">NIP. ${escHtml(d.bendahara_nip)}</div>
+          </td>
+          <td style="width:33.33%;vertical-align:top;border:none;padding:0 0 0 6px;">
+            <div>Pangkal Pinang, ${escHtml(d.tgl_dok)}</div>
+            <div style="padding-left:14px;">Yang Menerima,</div>
+            <p class="ttd-space">&nbsp;</p>
+            <div class="ttd-nama" style="padding-left:14px;"><strong><u>${escHtml(d.nama)}</u></strong></div>
+            <div style="padding-left:14px;">NIP. ${escHtml(d.nip)}</div>
+          </td>
+        </tr>
+      </table>
     </div>
   `;
 }

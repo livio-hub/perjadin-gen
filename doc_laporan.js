@@ -2,14 +2,20 @@
 
 function kopResmiBps(alamat) {
   return `
-    <div class="kop-bps">
-      ${getBpsLogoSvg()}
-      <div class="kop-text">
-        <div class="kop-title">BADAN PUSAT STATISTIK</div>
-        <div class="kop-sub">KOTA PANGKAL PINANG</div>
-        <div class="kop-addr">${escHtml(alamat)}</div>
-      </div>
-    </div>
+    <table class="kop-table" style="width:100%;border-collapse:collapse;border-bottom:2px solid #000;margin-bottom:14px;">
+      <tr>
+        <td style="width:70px;vertical-align:middle;padding:0 12px 8px 0;border:none;">
+          <span class="kop-bps-logo">${getBpsLogoSvg()}</span>
+        </td>
+        <td style="vertical-align:middle;padding:0 0 8px 0;border:none;">
+          <div class="kop-text">
+            <div class="kop-title">BADAN PUSAT STATISTIK</div>
+            <div class="kop-sub">KOTA PANGKAL PINANG</div>
+            <div class="kop-addr">${escHtml(alamat)}</div>
+          </div>
+        </td>
+      </tr>
+    </table>
   `;
 }
 
@@ -73,16 +79,21 @@ function renderLaporanPages(d) {
           Demikian Laporan perjalanan dinas ini dibuat sebagai bahan laporan dan untuk dapat dipergunakan sebagaimana mestinya.
         </p>
       </div>
-      <div class="ttd-right">
-        <table class="meta-table" style="margin-bottom:4px;">
-          <tr><td style="width:95px;">Dibuat di</td><td style="width:10px;">:</td><td>Pangkal Pinang</td></tr>
-          <tr><td>Pada tanggal</td><td>:</td><td>${escHtml(d.tgl_dok)}</td></tr>
-        </table>
-        <div>Yang Melakukan Perjalanan Dinas</div>
-        <div class="ttd-space"></div>
-        <div style="text-align:center;">${escHtml(d.nama_singkat)}</div>
-        <div style="text-align:center;">NIP. ${escHtml(d.nip)}</div>
-      </div>
+      <table class="ttd-table" style="width:100%;border-collapse:collapse;margin-top:26px;table-layout:fixed;">
+        <tr>
+          <td style="width:55%;border:none;padding:0;"></td>
+          <td style="width:45%;vertical-align:top;border:none;padding:0;">
+            <table class="meta-table" style="margin-bottom:4px;">
+              <tr><td style="width:95px;">Dibuat di</td><td style="width:10px;">:</td><td>Pangkal Pinang</td></tr>
+              <tr><td>Pada tanggal</td><td>:</td><td>${escHtml(d.tgl_dok)}</td></tr>
+            </table>
+            <div>Yang Melakukan Perjalanan Dinas</div>
+            <p class="ttd-space">&nbsp;</p>
+            <div class="ttd-nama" style="text-align:center;">${escHtml(d.nama_singkat)}</div>
+            <div style="text-align:center;">NIP. ${escHtml(d.nip)}</div>
+          </td>
+        </tr>
+      </table>
     </div>
   `;
 
