@@ -267,12 +267,15 @@ body {
 
 .kop-kuitansi {
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
   margin-bottom: 14px;
+  border-bottom: 2.2px solid #000;
+  padding-bottom: 8px;
 }
-.kop-kuitansi svg { width: 64px; height: 48px; margin-left: 42px; margin-bottom: 4px; }
-.kop-kuitansi-title { font-family: Arial, Helvetica, sans-serif; font-weight: 700; font-size: 11.5pt; }
+.kop-kuitansi svg { width: 64px; height: 48px; flex-shrink: 0; }
+.kop-kuitansi-title { font-family: Arial, Helvetica, sans-serif; font-weight: 800; font-size: 14pt; font-style: italic; }
 
 .doc-heading {
   text-align: center;
