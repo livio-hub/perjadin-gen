@@ -57,21 +57,27 @@ function renderDprPage(d) {
       <p>Demikian pernyataan ini kami buat dengan sebenarnya, untuk dipergunakan sebagaimana mestinya,</p>
       <table class="ttd-table" style="width:100%;border-collapse:collapse;margin-top:28px;table-layout:fixed;">
         <tr>
-          <td style="width:50%;vertical-align:top;border:none;padding:0 10px 0 0;">
-            <div>Mengetahui/menyetujui</div>
-            <div>Pejabat Pembuat Komitmen</div>
-            <div>BPS Kota Pangkal Pinang</div>
-            <p class="ttd-space">&nbsp;</p>
-            <div class="ttd-nama"><strong><u>${escHtml(d.ppk_nama)}</u></strong></div>
-            <div>NIP. ${escHtml(d.ppk_nip)}</div>
-          </td>
-          <td style="width:50%;vertical-align:top;border:none;padding:0 0 0 24px;">
-            <div>Pangkal Pinang, ${escHtml(d.tgl_dok)}</div>
-            <div>Pelaksana SPD,</div>
-            <p class="ttd-space">&nbsp;</p>
-            <div class="ttd-nama" style="margin-top:14px;"><strong><u>${escHtml(d.nama)}</u></strong></div>
-            <div>&nbsp;&nbsp;&nbsp;&nbsp;NIP. ${escHtml(d.nip)}</div>
-          </td>
+          <td style="width:50%;vertical-align:baseline;border:none;padding:0 10px 0 0;">Mengetahui/menyetujui</td>
+          <td style="width:50%;vertical-align:baseline;border:none;padding:0 0 0 24px;"><div class="ttd-tgl">Pangkal Pinang, ${escHtml(d.tgl_dok)}</div></td>
+        </tr>
+        <tr>
+          <td style="vertical-align:top;border:none;padding:0 10px 0 0;">Pejabat Pembuat Komitmen</td>
+          <td style="vertical-align:top;border:none;padding:0 0 0 24px;">Pelaksana SPD,</td>
+        </tr>
+        <tr>
+          <td style="vertical-align:top;border:none;padding:0 10px 0 0;">BPS Kota Pangkal Pinang</td>
+          <td style="vertical-align:top;border:none;padding:0 0 0 24px;">&nbsp;</td>
+        </tr>
+        <tr>
+          <td colspan="2" style="border:none;padding:0;"><p class="ttd-space">&nbsp;</p></td>
+        </tr>
+        <tr>
+          <td style="vertical-align:baseline;border:none;padding:0 10px 0 0;"><div class="ttd-nama" style="line-height:16pt;"><strong><u>${escHtml(d.ppk_nama)}</u></strong></div></td>
+          <td style="vertical-align:baseline;border:none;padding:0 0 0 24px;"><div class="ttd-nama" style="line-height:16pt;"><strong><u>${escHtml(d.nama)}</u></strong></div></td>
+        </tr>
+        <tr>
+          <td style="vertical-align:top;border:none;padding:0 10px 0 0;">NIP. ${escHtml(d.ppk_nip)}</td>
+          <td style="vertical-align:top;border:none;padding:0 0 0 24px;">NIP. ${escHtml(d.nip)}</td>
         </tr>
       </table>
     </div>
@@ -102,27 +108,27 @@ function renderKuitansiPage(d) {
       </table>
       <table class="ttd-table" style="width:100%;border-collapse:collapse;margin-top:46px;table-layout:fixed;">
         <tr>
-          <td style="width:33.33%;vertical-align:top;border:none;padding:0 6px 0 0;">
-            <div>Setuju Dibayar</div>
-            <div style="padding-left:18px;">Pejabat Pembuat Komitmen</div>
-            <p class="ttd-space">&nbsp;</p>
-            <div class="ttd-nama" style="text-align:center;"><strong><u>${escHtml(d.ppk_nama)}</u></strong></div>
-            <div style="text-align:center;">NIP. ${escHtml(d.ppk_nip)}</div>
-          </td>
-          <td style="width:33.33%;vertical-align:top;border:none;padding:0 6px;">
-            <div>Lunas Dibayar</div>
-            <div style="padding-left:18px;">Bendahara Pengeluaran</div>
-            <p class="ttd-space">&nbsp;</p>
-            <div class="ttd-nama" style="text-align:center;"><strong><u>${escHtml(d.bendahara_nama)}</u></strong></div>
-            <div style="text-align:center;">NIP. ${escHtml(d.bendahara_nip)}</div>
-          </td>
-          <td style="width:33.33%;vertical-align:top;border:none;padding:0 0 0 6px;">
-            <div class="ttd-tgl" style="white-space:nowrap;">Pangkal Pinang, ${escHtml(d.tgl_dok)}</div>
-            <div style="padding-left:18px;">Yang Menerima,</div>
-            <p class="ttd-space">&nbsp;</p>
-            <div class="ttd-nama" style="text-align:center;"><strong><u>${escHtml(d.nama)}</u></strong></div>
-            <div style="text-align:center;">NIP. ${escHtml(d.nip)}</div>
-          </td>
+          <td style="width:33%;vertical-align:baseline;border:none;padding:0 6px 0 0;">Setuju Dibayar</td>
+          <td style="width:33%;vertical-align:baseline;border:none;padding:0 6px;">Lunas Dibayar</td>
+          <td style="width:34%;vertical-align:baseline;border:none;padding:0;"><div class="ttd-tgl" style="white-space:nowrap;">Pangkal Pinang, ${escHtml(d.tgl_dok)}</div></td>
+        </tr>
+        <tr>
+          <td style="vertical-align:top;border:none;padding:0 6px 0 18px;">Pejabat Pembuat Komitmen</td>
+          <td style="vertical-align:top;border:none;padding:0 6px 0 24px;">Bendahara Pengeluaran</td>
+          <td style="vertical-align:top;border:none;padding:0 0 0 24px;">Yang Menerima,</td>
+        </tr>
+        <tr>
+          <td colspan="3" style="border:none;padding:0;"><p class="ttd-space">&nbsp;</p></td>
+        </tr>
+        <tr>
+          <td style="vertical-align:baseline;text-align:center;border:none;padding:0 6px 0 0;"><div class="ttd-nama" style="line-height:16pt;"><strong><u>${escHtml(d.ppk_nama)}</u></strong></div></td>
+          <td style="vertical-align:baseline;text-align:center;border:none;padding:0 6px;"><div class="ttd-nama" style="line-height:16pt;"><strong><u>${escHtml(d.bendahara_nama)}</u></strong></div></td>
+          <td style="vertical-align:baseline;text-align:center;border:none;padding:0 0 0 6px;"><div class="ttd-nama" style="line-height:16pt;"><strong><u>${escHtml(d.nama)}</u></strong></div></td>
+        </tr>
+        <tr>
+          <td style="vertical-align:top;text-align:center;border:none;padding:0 6px 0 0;">NIP. ${escHtml(d.ppk_nip)}</td>
+          <td style="vertical-align:top;text-align:center;border:none;padding:0 6px;">NIP. ${escHtml(d.bendahara_nip)}</td>
+          <td style="vertical-align:top;text-align:center;border:none;padding:0 0 0 6px;">NIP. ${escHtml(d.nip)}</td>
         </tr>
       </table>
     </div>
