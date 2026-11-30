@@ -34,6 +34,9 @@ function showToast(msg) {
 function switchTab(tabId) {
   document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tabId));
   document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === tabId));
+  if (tabId === 'tab-preview') {
+    fitSignatureNames();
+  }
 }
 
 function loadLocalState() {
@@ -294,6 +297,27 @@ function applyDocFilter() {
     const show = f === 'all' || page.dataset.docType === f;
     page.style.display = show ? 'block' : 'none';
   });
+  fitSignatureNames();
+}
+
+function fitSignatureNames() {
+  document.querySelectorAll('#printArea .ttd-nama').forEach(el => {
+    const parent = el.parentElement;
+    if (!parent || parent.clientWidth <= 0) return;
+    const style = window.getComputedStyle(el);
+    const padLeft = parseFloat(style.paddingLeft) || 0;
+    const padRight = parseFloat(style.paddingRight) || 0;
+    const maxWidth = parent.clientWidth - padLeft - padRight - 2;
+    if (maxWidth <= 0) return;
+
+    el.style.whiteSpace = 'nowrap';
+    let sizePt = 11.5;
+    el.style.fontSize = sizePt + 'pt';
+    while (el.scrollWidth > maxWidth && sizePt > 7) {
+      sizePt -= 0.5;
+      el.style.fontSize = sizePt + 'pt';
+    }
+  });
 }
 
 function updateBiayaPreview() {
@@ -401,26 +425,117 @@ window.deletePegawai = async function (id) {
   showToast('Pegawai dihapus');
 };
 
-function downloadAsWord() {
+function svgElementToPngDataUrl(svgEl, widthPx, heightPx) {
+  return new Promise((resolve) => {
+    try {
+      const clone = svgEl.cloneNode(true);
+      clone.setAttribute('width', widthPx);
+      clone.setAttribute('height', heightPx);
+      const svgStr = new XMLSerializer().serializeToString(clone);
+      const svgBase64 = 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(svgStr)));
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        canvas.width = widthPx * 2;
+        canvas.height = heightPx * 2;
+        const ctx = canvas.getContext('2d');
+        ctx.scale(2, 2);
+        ctx.drawImage(img, 0, 0, widthPx, heightPx);
+        resolve(canvas.toDataURL('image/png'));
+      };
+      img.onerror = () => resolve('');
+      img.src = svgBase64;
+    } catch (e) {
+      resolve('');
+    }
+  });
+}
+
+async function downloadAsWord() {
   const rec = state.records.find(r => r.id === state.selectedPreviewId);
   if (!rec) return showToast('Pilih data terlebih dahulu');
-  const pages = Array.from(document.querySelectorAll('#printArea .a4-page'))
-    .filter(el => el.style.display !== 'none')
-    .map(el => el.outerHTML)
-    .join('<br clear="all" style="page-break-before:always" />');
+  fitSignatureNames();
+
+  const visiblePages = Array.from(document.querySelectorAll('#printArea .a4-page'))
+    .filter(el => el.style.display !== 'none');
+
+  const firstSvg = document.querySelector('#printArea svg');
+  const logoPng = firstSvg ? await svgElementToPngDataUrl(firstSvg, 62, 49) : '';
+
+  const pagesHtml = visiblePages.map(el => {
+    const clone = el.cloneNode(true);
+    clone.removeAttribute('style');
+    if (logoPng) {
+      clone.querySelectorAll('svg').forEach(svg => {
+        const img = document.createElement('img');
+        img.src = logoPng;
+        img.width = 60;
+        img.height = 48;
+        img.style.display = 'block';
+        svg.parentNode.replaceChild(img, svg);
+      });
+    }
+    clone.querySelectorAll('.doc-photo-item').forEach(img => {
+      img.setAttribute('width', '430');
+      img.style.width = '430px';
+      img.style.maxHeight = '230px';
+      img.style.display = 'block';
+      img.style.margin = '8px auto';
+    });
+    return clone.outerHTML;
+  }).join('<br clear="all" style="page-break-before:always;" />');
 
   const html = `
     <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">
-    <head><meta charset="utf-8"><style>
-      body { font-family: "Times New Roman", serif; font-size: 11.5pt; }
-      table { border-collapse: collapse; width: 100%; }
-      .dpr-table th, .dpr-table td { border: 1px solid #000; padding: 6px; }
-      .doc-heading { text-align: center; font-weight: bold; font-size: 13pt; margin: 12px 0; }
+    <head><meta charset="utf-8">
+    <!--[if gte mso 9]><xml>
+      <w:WordDocument>
+        <w:View>Print</w:View>
+        <w:Zoom>100</w:Zoom>
+        <w:DoNotOptimizeForBrowser/>
+      </w:WordDocument>
+    </xml><![endif]-->
+    <style>
+      @page Section1 {
+        size: 595.3pt 841.9pt;
+        margin: 1.6cm 2cm 1.6cm 2cm;
+        mso-header-margin: 1cm;
+        mso-footer-margin: 1cm;
+      }
+      div.Section1 { page: Section1; }
+      body { font-family: "Times New Roman", Times, serif; font-size: 11.5pt; color: #000; line-height: 1.4; }
+      p { margin: 6pt 0; }
+      table { border-collapse: collapse; }
+      .kop-table { width: 100%; border-collapse: collapse; border-bottom: 2pt solid #000; margin-bottom: 12pt; }
+      .kop-table td { border: none; padding-bottom: 6pt; vertical-align: middle; }
+      .kop-text { font-family: Arial, Helvetica, sans-serif; }
+      .kop-title { font-size: 13.5pt; font-weight: bold; font-style: italic; line-height: 1.15; }
+      .kop-sub { font-size: 12pt; font-weight: bold; font-style: italic; line-height: 1.15; }
+      .kop-addr { font-size: 8pt; line-height: 1.25; margin-top: 2pt; }
+      .kop-kuitansi-title { font-family: Arial, Helvetica, sans-serif; font-weight: bold; font-size: 14pt; font-style: italic; }
+      .doc-heading { text-align: center; font-weight: bold; font-size: 13pt; margin: 10pt 0 14pt; }
       .underline { text-decoration: underline; }
-      .kop-bps { border-bottom: 2px solid #000; padding-bottom: 6px; margin-bottom: 12px; }
-      .doc-photo-item { max-width: 480px; margin: 8px auto; display: block; }
+      .meta-table { width: 100%; border-collapse: collapse; margin-bottom: 10pt; }
+      .meta-table td { border: none; padding: 2pt 4pt; vertical-align: top; }
+      .meta-label { width: 130pt; }
+      .meta-colon { width: 12pt; text-align: center; }
+      .dpr-table { width: 100%; border-collapse: collapse; margin: 10pt 0; }
+      .dpr-table th, .dpr-table td { border: 1pt solid #000; padding: 5pt 7pt; vertical-align: top; }
+      .dpr-table th { text-align: center; font-weight: bold; }
+      .no-border-table { width: 100%; border-collapse: collapse; border: none; }
+      .no-border-table td { border: none !important; padding: 0 2pt !important; }
+      .ttd-table { width: 100%; border-collapse: collapse; }
+      .ttd-table td { border: none; vertical-align: top; }
+      .ttd-space { line-height: 52pt; mso-line-height-rule: exactly; margin: 0; }
+      .ttd-nama { white-space: nowrap; }
+      .lap-section { margin-top: 8pt; }
+      .lap-section-title { font-weight: bold; margin-bottom: 3pt; }
+      .lap-indent { padding-left: 14pt; }
+      .lap-narasi p { margin: 3pt 0; text-align: justify; }
+      .doc-photos-wrap { text-align: center; margin-top: 10pt; }
+      .doc-photo-item { max-width: 430px; max-height: 230px; margin: 8pt auto; display: block; border: 1pt solid #cbd5e1; }
     </style></head>
-    <body>${pages}</body></html>
+    <body><div class="Section1">${pagesHtml}</div></body></html>
   `;
   const blob = new Blob(['\ufeff', html], { type: 'application/msword' });
   const a = document.createElement('a');
