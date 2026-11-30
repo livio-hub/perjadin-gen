@@ -5,7 +5,8 @@ function renderSuratPernyataanPage(d) {
     <div class="a4-page" data-doc-type="pernyataan">
       <div class="doc-heading" style="font-size:14pt;">SURAT PERNYATAAN</div>
       <p>Yang bertanda tangan di bawah ini :</p>
-      <table class="meta-table" style="margin-left:21px;width:calc(100% - 21px);margin-bottom:18px;border:none;">
+      <div style="padding-left:21px;">
+        <table class="meta-table" style="width:100%;margin-bottom:18px;border:none;">
         <tr>
           <td class="meta-label" style="line-height:1.8;">Nama</td>
           <td class="meta-colon" style="line-height:1.8;">:</td>
@@ -32,6 +33,7 @@ function renderSuratPernyataanPage(d) {
           <td style="line-height:1.8;">${escHtml(d.unit_kerja)}</td>
         </tr>
       </table>
+      </div>
       <p style="text-align:justify;line-height:1.8;">
         bahwa dalam rangka Melaksanakan ${escHtml(d.kegiatan)} untuk melaksanakan tugas kedinasan sesuai surat tugas ${escHtml(d.no_st)} tanggal ${escHtml(d.tgl_st)} saya benar-benar tidak menggunakan kendaraan dinas.
       </p>

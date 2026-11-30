@@ -51,9 +51,9 @@ function terbilangDasar(n) {
 
 function terbilangRupiah(angka) {
   const n = Math.floor(Number(angka) || 0);
-  if (n === 0) return 'Nol rupiah';
-  const teks = terbilangDasar(n).replace(/\s+/g, ' ').trim();
-  return teks.charAt(0).toUpperCase() + teks.slice(1) + ' rupiah';
+  if (n === 0) return 'Nol Rupiah';
+  const teks = terbilangDasar(n).replace(/\s+/g, ' ').trim() + ' rupiah';
+  return teks.replace(/\b\w/g, c => c.toUpperCase());
 }
 
 function escHtml(str) {

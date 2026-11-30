@@ -50,24 +50,30 @@ function renderLaporanPages(d) {
       </div>
       <div class="lap-section">
         <div class="lap-section-title">II. &nbsp; Pegawai Yang Melakukan Kegiatan</div>
-        <table class="meta-table lap-indent" style="width:calc(100% - 18px);">
-          <tr><td class="meta-label">Nama/NIP</td><td class="meta-colon">:</td><td>${escHtml(d.nama_singkat)} / ${escHtml(d.nip)}</td></tr>
-          <tr><td class="meta-label">Pangkat/Gol. Ruang</td><td class="meta-colon">:</td><td>${escHtml(d.pangkat)} / ${escHtml(d.golongan)}</td></tr>
-          <tr><td class="meta-label">Jabatan</td><td class="meta-colon">:</td><td>${escHtml(d.jabatan)}</td></tr>
-        </table>
+        <div class="lap-indent">
+          <table class="meta-table" style="width:100%;">
+            <tr><td class="meta-label">Nama/NIP</td><td class="meta-colon">:</td><td>${escHtml(d.nama_singkat)} / ${escHtml(d.nip)}</td></tr>
+            <tr><td class="meta-label">Pangkat/Gol. Ruang</td><td class="meta-colon">:</td><td>${escHtml(d.pangkat)} / ${escHtml(d.golongan)}</td></tr>
+            <tr><td class="meta-label">Jabatan</td><td class="meta-colon">:</td><td>${escHtml(d.jabatan)}</td></tr>
+          </table>
+        </div>
       </div>
       <div class="lap-section">
         <div class="lap-section-title">III. Waktu Pelaksanaan</div>
-        <table class="meta-table lap-indent" style="width:calc(100% - 18px);">
-          <tr><td class="meta-label">Hari/tanggal</td><td class="meta-colon">:</td><td>${escHtml(d.hari)}, ${escHtml(d.tgl_perjadin)}</td></tr>
-          <tr><td class="meta-label">Wilayah Tugas</td><td class="meta-colon">:</td><td>${escHtml(d.wilayah)}</td></tr>
-        </table>
+        <div class="lap-indent">
+          <table class="meta-table" style="width:100%;">
+            <tr><td class="meta-label">Hari/tanggal</td><td class="meta-colon">:</td><td>${escHtml(d.hari)}, ${escHtml(d.tgl_perjadin)}</td></tr>
+            <tr><td class="meta-label">Wilayah Tugas</td><td class="meta-colon">:</td><td>${escHtml(d.wilayah)}</td></tr>
+          </table>
+        </div>
       </div>
       <div class="lap-section">
         <div class="lap-section-title">IV. Tujuan Pelaksanaan</div>
-        <table class="meta-table lap-indent" style="width:calc(100% - 18px);">
-          <tr><td class="meta-label">Tujuan Tugas</td><td class="meta-colon">:</td><td>Melaksanakan ${escHtml(d.kegiatan)} di ${escHtml(d.lokasi)}</td></tr>
-        </table>
+        <div class="lap-indent">
+          <table class="meta-table" style="width:100%;">
+            <tr><td class="meta-label">Tujuan Tugas</td><td class="meta-colon">:</td><td>Melaksanakan ${escHtml(d.kegiatan)} di ${escHtml(d.lokasi)}</td></tr>
+          </table>
+        </div>
       </div>
       <div class="lap-section">
         <div class="lap-section-title">V. &nbsp; Hasil Pelaksanaan</div>

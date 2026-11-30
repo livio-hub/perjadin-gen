@@ -301,19 +301,26 @@ function applyDocFilter() {
 }
 
 function fitSignatureNames() {
-  document.querySelectorAll('#printArea .ttd-nama').forEach(el => {
+  document.querySelectorAll('#printArea .ttd-nama, #printArea .ttd-tgl').forEach(el => {
     const parent = el.parentElement;
     if (!parent || parent.clientWidth <= 0) return;
-    const style = window.getComputedStyle(el);
-    const padLeft = parseFloat(style.paddingLeft) || 0;
-    const padRight = parseFloat(style.paddingRight) || 0;
-    const maxWidth = parent.clientWidth - padLeft - padRight - 2;
-    if (maxWidth <= 0) return;
+    const pStyle = window.getComputedStyle(parent);
+    const eStyle = window.getComputedStyle(el);
+    const availWidth = parent.clientWidth
+      - (parseFloat(pStyle.paddingLeft) || 0)
+      - (parseFloat(pStyle.paddingRight) || 0)
+      - (parseFloat(eStyle.paddingLeft) || 0)
+      - (parseFloat(eStyle.paddingRight) || 0)
+      - 4;
+    if (availWidth < 60) return;
 
     el.style.whiteSpace = 'nowrap';
     let sizePt = 11.5;
     el.style.fontSize = sizePt + 'pt';
-    while (el.scrollWidth > maxWidth && sizePt > 7) {
+
+    const range = document.createRange();
+    range.selectNodeContents(el);
+    while (range.getBoundingClientRect().width > availWidth && sizePt > 7.5) {
       sizePt -= 0.5;
       el.style.fontSize = sizePt + 'pt';
     }
@@ -502,12 +509,14 @@ async function downloadAsWord() {
         mso-header-margin: 1cm;
         mso-footer-margin: 1cm;
       }
-      div.Section1 { page: Section1; }
-      body { font-family: "Times New Roman", Times, serif; font-size: 11.5pt; color: #000; line-height: 1.4; }
+      div.Section1 { page: Section1; width: 100%; }
+      body { font-family: "Times New Roman", Times, serif; font-size: 11.5pt; color: #000; line-height: 1.4; margin: 0; padding: 0; }
       p { margin: 6pt 0; }
-      table { border-collapse: collapse; }
+      table { border-collapse: collapse; max-width: 100%; }
       .kop-table { width: 100%; border-collapse: collapse; border-bottom: 2pt solid #000; margin-bottom: 12pt; }
       .kop-table td { border: none; padding-bottom: 6pt; vertical-align: middle; }
+      .kop-table-plain { width: 100%; border-collapse: collapse; margin-bottom: 8pt; }
+      .kop-table-plain td { border: none; padding-bottom: 4pt; vertical-align: middle; }
       .kop-text { font-family: Arial, Helvetica, sans-serif; }
       .kop-title { font-size: 13.5pt; font-weight: bold; font-style: italic; line-height: 1.15; }
       .kop-sub { font-size: 12pt; font-weight: bold; font-style: italic; line-height: 1.15; }
@@ -517,7 +526,8 @@ async function downloadAsWord() {
       .underline { text-decoration: underline; }
       .meta-table { width: 100%; border-collapse: collapse; margin-bottom: 10pt; }
       .meta-table td { border: none; padding: 2pt 4pt; vertical-align: top; }
-      .meta-label { width: 130pt; }
+      .kuitansi-meta td { padding: 4.5pt 4pt; }
+      .meta-label { width: 110pt; }
       .meta-colon { width: 12pt; text-align: center; }
       .dpr-table { width: 100%; border-collapse: collapse; margin: 10pt 0; }
       .dpr-table th, .dpr-table td { border: 1pt solid #000; padding: 5pt 7pt; vertical-align: top; }
