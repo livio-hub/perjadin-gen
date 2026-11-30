@@ -297,10 +297,22 @@ body {
 .ttd-space { height: 52pt; line-height: 52pt; margin: 0; }
 .ttd-nama { white-space: nowrap; }
 
-.lap-section { margin-top: 10px; }
-.lap-section-title { font-weight: 700; margin-bottom: 4px; }
+.lap-section { margin-top: 5px; }
+.lap-section-title { font-weight: 700; margin-bottom: 2px; }
 .lap-indent { padding-left: 18px; }
-.lap-narasi p { margin: 4px 0; text-align: justify; }
+.lap-narasi p { margin: 2.5px 0; text-align: justify; }
+
+.a4-page[data-doc-type="laporan"] {
+  padding: 11mm 17mm;
+  font-size: 10pt;
+  line-height: 1.28;
+}
+.a4-page[data-doc-type="laporan"] .kop-table { margin-bottom: 6px !important; }
+.a4-page[data-doc-type="laporan"] .doc-heading { margin: 4px 0 8px; font-size: 12pt; }
+.a4-page[data-doc-type="laporan"] .meta-table { margin-bottom: 4px; }
+.a4-page[data-doc-type="laporan"] .meta-table td { padding: 1px 4px; }
+.a4-page[data-doc-type="laporan"] .ttd-table { margin-top: 10px !important; }
+.a4-page[data-doc-type="laporan"] .ttd-space { height: 34pt; line-height: 34pt; }
 
 .doc-photos-wrap {
   display: flex;
@@ -347,18 +359,21 @@ body {
   .container { max-width: none; margin: 0; padding: 0; }
   .tab-panel { display: none !important; }
   #tab-preview { display: block !important; }
-  .print-area { gap: 0; }
+  .print-area { display: block; gap: 0; }
   .a4-page {
     width: 210mm;
     max-width: 210mm;
-    height: 296.5mm;
-    min-height: 296.5mm;
+    height: auto;
+    min-height: 290mm;
     padding: 16mm 20mm;
-    overflow: hidden;
+    overflow: visible;
     box-shadow: none;
     margin: 0;
     page-break-after: always;
     break-after: page;
+  }
+  .a4-page[data-doc-type="laporan"] {
+    padding: 11mm 17mm;
   }
   .a4-page:last-child {
     page-break-after: auto;

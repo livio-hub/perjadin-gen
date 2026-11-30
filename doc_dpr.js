@@ -99,12 +99,12 @@ function renderKuitansiPage(d) {
       </table>
       <div class="doc-heading" style="font-size:15pt;font-weight:bold;margin:12px 0 22px;">KUITANSI</div>
       <table class="meta-table kuitansi-meta">
-        <tr><td class="meta-label" style="width:138px;">Sudah  terima  dari</td><td class="meta-colon">:</td><td style="letter-spacing:-0.25px;">Kuasa Pengguna Anggaran/Pejabat Pembuat Komitmen BPS Kota Pangkal Pinang</td></tr>
-        <tr><td class="meta-label" style="width:138px;">Uang  sebanyak</td><td class="meta-colon">:</td><td>Rp. &nbsp; ${escHtml(d.biaya_fmt)},-</td></tr>
-        <tr><td class="meta-label" style="width:138px;">Terbilang</td><td class="meta-colon">:</td><td>${escHtml(d.terbilang)}</td></tr>
-        <tr><td class="meta-label" style="width:138px;">Untuk  Pembayaran</td><td class="meta-colon">:</td><td style="text-align:justify;">Perjalanan dinas kurang dari delapan jam dalam rangka ${escHtml(d.kegiatan)} tanggal ${escHtml(d.tgl_perjadin)}</td></tr>
-        <tr><td class="meta-label" style="width:138px;">Berdasarkan ST  No.</td><td class="meta-colon">:</td><td>${escHtml(d.no_st)}</td></tr>
-        <tr><td class="meta-label" style="width:138px;">Tanggal</td><td class="meta-colon">:</td><td>${escHtml(d.tgl_st)}</td></tr>
+        <tr><td class="meta-label" style="width:142px;white-space:nowrap;">Sudah  terima  dari</td><td class="meta-colon">:</td><td style="font-size:10.3pt;letter-spacing:-0.25px;white-space:nowrap;">Kuasa Pengguna Anggaran/Pejabat Pembuat Komitmen BPS Kota Pangkal Pinang</td></tr>
+        <tr><td class="meta-label" style="width:142px;white-space:nowrap;">Uang  sebanyak</td><td class="meta-colon">:</td><td>Rp. &nbsp; ${escHtml(d.biaya_fmt)},-</td></tr>
+        <tr><td class="meta-label" style="width:142px;white-space:nowrap;">Terbilang</td><td class="meta-colon">:</td><td>${escHtml(d.terbilang)}</td></tr>
+        <tr><td class="meta-label" style="width:142px;white-space:nowrap;">Untuk  Pembayaran</td><td class="meta-colon">:</td><td style="text-align:justify;">Perjalanan dinas kurang dari delapan jam dalam rangka ${escHtml(d.kegiatan)} tanggal ${escHtml(d.tgl_perjadin)}</td></tr>
+        <tr><td class="meta-label" style="width:142px;white-space:nowrap;">Berdasarkan ST  No.</td><td class="meta-colon">:</td><td>${escHtml(d.no_st)}</td></tr>
+        <tr><td class="meta-label" style="width:142px;white-space:nowrap;">Tanggal</td><td class="meta-colon">:</td><td>${escHtml(d.tgl_st)}</td></tr>
       </table>
       <table class="ttd-table" style="width:100%;border-collapse:collapse;margin-top:46px;table-layout:fixed;">
         <tr>
