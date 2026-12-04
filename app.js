@@ -7,6 +7,9 @@ const LS_KEYS = {
   PHOTOS: 'perjadin_photos_cache_v1'
 };
 
+const DEFAULT_URAIAN_BIAYA = 'Transport lokal konsultasi/supervisi dari tempat asal ke tempat tujuan (PP)';
+const DEFAULT_BIAYA = 170000;
+
 let state = {
   records: [],
   pegawai: [],
@@ -16,7 +19,9 @@ let state = {
     ppk_nama: 'Nama PPK, S.Si, M.Si',
     ppk_nip: '198001012005011001',
     bendahara_nama: 'Nama Bendahara, A.Md',
-    bendahara_nip: '198505052010012001'
+    bendahara_nip: '198505052010012001',
+    gemini_api_key: '',
+    gemini_model: 'gemini-4-hydrogen'
   },
   photos: { 1: '', 2: '', 3: '' },
   activeDocFilter: 'all',
@@ -146,7 +151,16 @@ async function syncFromSheet(quiet = false) {
       const sheetRows = Array.isArray(res.data) ? res.data : [];
       state.records = sheetRows.map(attachCachedPhotos);
       if (Array.isArray(res.pegawai) && res.pegawai.length) state.pegawai = res.pegawai;
-      if (res.pengaturan) state.settings = { ...state.settings, ...res.pengaturan };
+      if (res.pengaturan) {
+        const localKey = state.settings.gemini_api_key || '';
+        const localModel = state.settings.gemini_model || 'gemini-4-hydrogen';
+        state.settings = {
+          ...state.settings,
+          ...res.pengaturan,
+          gemini_api_key: localKey,
+          gemini_model: res.pengaturan.gemini_model || localModel
+        };
+      }
       saveLocalState();
       updateConnBadge(true);
       renderAllUI();
@@ -262,6 +276,8 @@ function renderSettingsForm() {
   document.getElementById('s_ppk_nip').value = state.settings.ppk_nip || '';
   document.getElementById('s_bendahara_nama').value = state.settings.bendahara_nama || '';
   document.getElementById('s_bendahara_nip').value = state.settings.bendahara_nip || '';
+  document.getElementById('s_gemini_api_key').value = state.settings.gemini_api_key || '';
+  document.getElementById('s_gemini_model').value = state.settings.gemini_model || 'gemini-4-hydrogen';
 }
 
 function renderPreviewSelect() {
@@ -342,6 +358,9 @@ function resetPerjadinForm() {
   document.getElementById('perjadinForm').reset();
   document.getElementById('f_id').value = '';
   document.getElementById('f_unit_kerja').value = 'BPS Kota Pangkal Pinang';
+  document.getElementById('f_uraian_biaya').value = DEFAULT_URAIAN_BIAYA;
+  document.getElementById('f_biaya').value = DEFAULT_BIAYA;
+  document.getElementById('f_ai_notes').value = '';
   document.getElementById('formTitle').textContent = 'Tambah Data Perjalanan Dinas';
   setPhotoThumb(1, '');
   setPhotoThumb(2, '');
@@ -381,6 +400,7 @@ window.editRecord = function (id) {
   document.getElementById('f_narasi_1').value = r.narasi_1 || '';
   document.getElementById('f_narasi_2').value = r.narasi_2 || '';
   document.getElementById('f_narasi_3').value = r.narasi_3 || '';
+  document.getElementById('f_ai_notes').value = '';
   setPhotoThumb(1, cached.foto_1 || '');
   setPhotoThumb(2, cached.foto_2 || '');
   setPhotoThumb(3, cached.foto_3 || '');
@@ -458,6 +478,15 @@ function svgElementToPngDataUrl(svgEl, widthPx, heightPx) {
   });
 }
 
+function getImageDimensions(src) {
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.onload = () => resolve({ w: img.naturalWidth || 800, h: img.naturalHeight || 600 });
+    img.onerror = () => resolve({ w: 800, h: 600 });
+    img.src = src;
+  });
+}
+
 async function downloadAsWord() {
   const rec = state.records.find(r => r.id === state.selectedPreviewId);
   if (!rec) return showToast('Pilih data terlebih dahulu');
@@ -467,9 +496,10 @@ async function downloadAsWord() {
     .filter(el => el.style.display !== 'none');
 
   const firstSvg = document.querySelector('#printArea svg');
-  const logoPng = firstSvg ? await svgElementToPngDataUrl(firstSvg, 62, 49) : '';
+  const logoPng = firstSvg ? await svgElementToPngDataUrl(firstSvg, 60, 48) : '';
 
-  const pagesHtml = visiblePages.map(el => {
+  const pageHtmlList = [];
+  for (const el of visiblePages) {
     const clone = el.cloneNode(true);
     clone.removeAttribute('style');
     if (logoPng) {
@@ -478,19 +508,29 @@ async function downloadAsWord() {
         img.src = logoPng;
         img.width = 60;
         img.height = 48;
+        img.className = 'doc-logo-img';
+        img.style.width = '45pt';
+        img.style.height = '36pt';
         img.style.display = 'block';
         svg.parentNode.replaceChild(img, svg);
       });
     }
-    clone.querySelectorAll('.doc-photo-item').forEach(img => {
-      img.setAttribute('width', '430');
-      img.style.width = '430px';
-      img.style.maxHeight = '230px';
-      img.style.display = 'block';
-      img.style.margin = '8px auto';
-    });
-    return clone.outerHTML;
-  }).join('<br clear="all" style="page-break-before:always;" />');
+    const photoNodes = Array.from(clone.querySelectorAll('.doc-photo-item'));
+    for (const img of photoNodes) {
+      const dim = await getImageDimensions(img.src);
+      const scale = Math.min(420 / dim.w, 200 / dim.h, 1);
+      const w = Math.max(1, Math.round(dim.w * scale));
+      const h = Math.max(1, Math.round(dim.h * scale));
+      img.setAttribute('width', String(w));
+      img.setAttribute('height', String(h));
+      img.style.width = w + 'px';
+      img.style.height = h + 'px';
+      img.style.border = '1pt solid #cbd5e1';
+    }
+    pageHtmlList.push(clone.outerHTML);
+  }
+
+  const pagesHtml = pageHtmlList.join('<br clear="all" style="mso-special-character:line-break;page-break-before:always;" />');
 
   const html = `
     <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">
@@ -505,45 +545,53 @@ async function downloadAsWord() {
     <style>
       @page Section1 {
         size: 595.3pt 841.9pt;
-        margin: 1.6cm 2cm 1.6cm 2cm;
+        margin: 1.4cm 1.8cm 1.4cm 1.8cm;
         mso-header-margin: 1cm;
         mso-footer-margin: 1cm;
       }
       div.Section1 { page: Section1; width: 100%; }
-      body { font-family: "Times New Roman", Times, serif; font-size: 11.5pt; color: #000; line-height: 1.4; margin: 0; padding: 0; }
-      p { margin: 6pt 0; }
-      table { border-collapse: collapse; max-width: 100%; }
-      .kop-table { width: 100%; border-collapse: collapse; border-bottom: 2pt solid #000; margin-bottom: 12pt; }
-      .kop-table td { border: none; padding-bottom: 6pt; vertical-align: middle; }
+      body { font-family: "Times New Roman", Times, serif; font-size: 11.5pt; color: #000; line-height: 1.38; margin: 0; padding: 0; }
+      p { margin: 5pt 0; }
+      table { border-collapse: collapse; }
+      .indent-wrap { width: 100%; border-collapse: collapse; }
+      .indent-wrap td { border: none; padding: 0; vertical-align: top; }
+      .kop-table { width: 100%; border-collapse: collapse; margin-bottom: 8pt; }
+      .kop-table td { border: none; border-bottom: 2pt solid #000; padding-bottom: 5pt; vertical-align: middle; }
       .kop-table-plain { width: 100%; border-collapse: collapse; margin-bottom: 8pt; }
       .kop-table-plain td { border: none; padding-bottom: 4pt; vertical-align: middle; }
       .kop-text { font-family: Arial, Helvetica, sans-serif; }
-      .kop-title { font-size: 13.5pt; font-weight: bold; font-style: italic; line-height: 1.15; }
-      .kop-sub { font-size: 12pt; font-weight: bold; font-style: italic; line-height: 1.15; }
-      .kop-addr { font-size: 8pt; line-height: 1.25; margin-top: 2pt; }
+      .kop-title { font-size: 13pt; font-weight: bold; font-style: italic; line-height: 1.15; }
+      .kop-sub { font-size: 11.5pt; font-weight: bold; font-style: italic; line-height: 1.15; }
+      .kop-addr { font-size: 8pt; line-height: 1.2; margin-top: 2pt; }
       .kop-kuitansi-title { font-family: Arial, Helvetica, sans-serif; font-weight: bold; font-size: 14pt; font-style: italic; }
-      .doc-heading { text-align: center; font-weight: bold; font-size: 13pt; margin: 10pt 0 14pt; }
+      .doc-logo-img { width: 45pt; height: 36pt; display: block; }
+      .doc-heading { text-align: center; font-weight: bold; font-size: 13pt; margin: 8pt 0 12pt; }
       .underline { text-decoration: underline; }
-      .meta-table { width: 100%; border-collapse: collapse; margin-bottom: 10pt; }
+      .meta-table { width: 100%; border-collapse: collapse; margin-bottom: 8pt; }
       .meta-table td { border: none; padding: 2pt 4pt; vertical-align: top; }
-      .kuitansi-meta td { padding: 4.5pt 4pt; }
+      .kuitansi-meta td { padding: 4pt 4pt; }
       .meta-label { width: 110pt; }
       .meta-colon { width: 12pt; text-align: center; }
-      .dpr-table { width: 100%; border-collapse: collapse; margin: 10pt 0; }
+      .dpr-table { width: 100%; border-collapse: collapse; margin: 6pt 0; }
       .dpr-table th, .dpr-table td { border: 1pt solid #000; padding: 5pt 7pt; vertical-align: top; }
       .dpr-table th { text-align: center; font-weight: bold; }
-      .no-border-table { width: 100%; border-collapse: collapse; border: none; }
-      .no-border-table td { border: none !important; padding: 0 2pt !important; }
-      .ttd-table { width: 100%; border-collapse: collapse; }
+      .dpr-table td.dpr-rp { border-right: none; padding-right: 2pt; }
+      .dpr-table td.dpr-nom { border-left: none; padding-left: 2pt; }
+      .ttd-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
       .ttd-table td { border: none; vertical-align: top; }
-      .ttd-space { line-height: 52pt; mso-line-height-rule: exactly; margin: 0; }
       .ttd-nama { white-space: nowrap; }
-      .lap-section { margin-top: 8pt; }
-      .lap-section-title { font-weight: bold; margin-bottom: 3pt; }
-      .lap-indent { padding-left: 14pt; }
-      .lap-narasi p { margin: 3pt 0; text-align: justify; }
-      .doc-photos-wrap { text-align: center; margin-top: 10pt; }
-      .doc-photo-item { max-width: 430px; max-height: 230px; margin: 8pt auto; display: block; border: 1pt solid #cbd5e1; }
+      .doc-laporan, .doc-laporan p, .doc-laporan td, .doc-laporan div { font-size: 10pt; line-height: 1.24; }
+      .doc-laporan .kop-title { font-size: 13pt; line-height: 1.15; }
+      .doc-laporan .kop-sub { font-size: 11.5pt; line-height: 1.15; }
+      .doc-laporan .kop-addr { font-size: 8pt; line-height: 1.2; }
+      .doc-laporan .doc-heading { font-size: 12pt; margin: 4pt 0 8pt; }
+      .doc-laporan .meta-table td { padding: 1pt 3pt; }
+      .lap-section { margin-top: 5pt; }
+      .lap-section-title { font-weight: bold; margin-bottom: 2pt; }
+      .lap-narasi p { margin: 2pt 0; text-align: justify; }
+      .doc-photos-wrap { text-align: center; margin-top: 8pt; }
+      .doc-photo-p { text-align: center; margin: 6pt 0; }
+      .doc-photo-item { border: 1pt solid #cbd5e1; }
     </style></head>
     <body><div class="Section1">${pagesHtml}</div></body></html>
   `;
@@ -556,10 +604,194 @@ async function downloadAsWord() {
   URL.revokeObjectURL(a.href);
 }
 
+function buildGeminiLaporanRequest(ctx, model) {
+  const systemInstruction =
+    'Anda adalah asisten penyusun Laporan Hasil Perjalanan Dinas resmi untuk Badan Pusat Statistik (BPS) Kota Pangkal Pinang. ' +
+    'Tulis narasi Bagian V (Hasil Pelaksanaan) dalam bahasa Indonesia baku, formal, ringkas, dan faktual berdasarkan data perjalanan dinas, catatan lapangan, dan foto dokumentasi (jika ada). ' +
+    'Hindari mengarang angka atau temuan spesifik yang tidak ada pada input. Jika catatan lapangan kosong, susun narasi pelaksanaan standar yang logis, profesional, dan relevan dengan kegiatan serta lokasi tujuan. ' +
+    'Bagi hasil menjadi tepat 3 paragraf singkat dan padat (masing-masing 2-3 kalimat) agar muat dalam 1 halaman A4.';
+
+  const promptText = [
+    'Susun 3 poin/paragraf Bagian V (Hasil Pelaksanaan) Laporan Perjalanan Dinas berdasarkan data berikut:',
+    `- Pegawai: ${ctx.nama || '-'}${ctx.jabatan ? ' (' + ctx.jabatan + ')' : ''}`,
+    `- Nomor ST: ${ctx.no_st || '-'}`,
+    `- Nama Kegiatan: ${ctx.kegiatan || '-'}`,
+    `- Tanggal Pelaksanaan: ${ctx.tanggal_perjadin || '-'}`,
+    `- Kecamatan: ${ctx.kecamatan || '-'}`,
+    `- Wilayah Tugas: ${ctx.wilayah || '-'}`,
+    `- Lokasi Tujuan: ${ctx.lokasi || '-'}`,
+    `- Catatan Singkat Lapangan: ${ctx.notes || '(Tidak ada catatan tambahan)'}`
+  ].join('\n');
+
+  const inputParts = [{ type: 'text', text: promptText }];
+  (ctx.photos || []).slice(0, 3).forEach(dataUrl => {
+    const m = String(dataUrl || '').match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,(.+)$/);
+    if (m) {
+      inputParts.push({ type: 'image', mime_type: m[1], data: m[2] });
+    }
+  });
+
+  return {
+    model: model || 'gemini-4-hydrogen',
+    store: false,
+    system_instruction: systemInstruction,
+    input: inputParts,
+    generation_config: { max_output_tokens: 900 },
+    response_format: {
+      type: 'text',
+      mime_type: 'application/json',
+      schema: {
+        type: 'object',
+        properties: {
+          narasi_1: {
+            type: 'string',
+            description: 'Paragraf 1: Kedatangan, koordinasi awal, dan pelaksanaan kegiatan utama di lokasi.'
+          },
+          narasi_2: {
+            type: 'string',
+            description: 'Paragraf 2: Rincian proses/hasil yang diperoleh selama pelaksanaan tugas.'
+          },
+          narasi_3: {
+            type: 'string',
+            description: 'Paragraf 3: Tindak lanjut, kendala/solusi (jika ada), dan kesimpulan pelaksanaan.'
+          }
+        },
+        required: ['narasi_1', 'narasi_2', 'narasi_3']
+      }
+    }
+  };
+}
+
+function extractGeminiInteractionText(json) {
+  const texts = [];
+  const steps = Array.isArray(json.steps) ? json.steps : [];
+  steps.forEach(step => {
+    if (step && step.type === 'model_output' && Array.isArray(step.content)) {
+      step.content.forEach(part => {
+        if (part && part.type === 'text' && part.text) texts.push(part.text);
+      });
+    }
+  });
+  if (!texts.length && Array.isArray(json.outputs)) {
+    json.outputs.forEach(out => {
+      if (out && out.text) texts.push(out.text);
+    });
+  }
+  return texts.join('\n').trim();
+}
+
+function parseNarasiJson(raw) {
+  if (!raw) return null;
+  const cleaned = String(raw)
+    .replace(/^```json\s*/i, '')
+    .replace(/^```\s*/i, '')
+    .replace(/\s*```$/i, '')
+    .trim();
+  try {
+    const obj = JSON.parse(cleaned);
+    return {
+      narasi_1: String(obj.narasi_1 || '').trim(),
+      narasi_2: String(obj.narasi_2 || '').trim(),
+      narasi_3: String(obj.narasi_3 || '').trim()
+    };
+  } catch (e) {
+    return null;
+  }
+}
+
+async function callGeminiDirectBrowser(ctx, apiKey, model) {
+  const reqBody = buildGeminiLaporanRequest(ctx, model);
+  const url = `https://generativelanguage.googleapis.com/v1/interactions?key=${encodeURIComponent(apiKey)}`;
+  const res = await fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(reqBody)
+  });
+  const json = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    const msg = json?.error?.message || `HTTP ${res.status}`;
+    throw new Error(msg);
+  }
+  const parsed = parseNarasiJson(extractGeminiInteractionText(json));
+  if (!parsed) throw new Error('Format respon AI tidak dapat dibaca.');
+  return parsed;
+}
+
+async function generateNarasiWithGemini() {
+  const btn = document.getElementById('btnGenerateNarasi');
+  const kegiatan = document.getElementById('f_kegiatan').value.trim();
+  const notes = document.getElementById('f_ai_notes').value.trim();
+  const usePhotos = document.getElementById('f_ai_use_photos').checked;
+  const photos = usePhotos ? [state.photos[1], state.photos[2], state.photos[3]].filter(Boolean) : [];
+
+  if (!kegiatan && !notes && !photos.length) {
+    return showToast('Isi minimal Nama Kegiatan atau Catatan Singkat Lapangan terlebih dahulu.');
+  }
+
+  const hasGas = Boolean((state.settings.gas_url || '').trim());
+  const localKey = (state.settings.gemini_api_key || '').trim();
+  if (!hasGas && !localKey) {
+    return showToast('Atur Gemini API Key di tab Pengaturan (atau GEMINI_API_KEY di Apps Script).');
+  }
+
+  const ctx = {
+    nama: document.getElementById('f_nama_singkat').value.trim() || document.getElementById('f_nama').value.trim(),
+    jabatan: document.getElementById('f_jabatan').value.trim(),
+    no_st: document.getElementById('f_no_st').value.trim(),
+    kegiatan,
+    kecamatan: document.getElementById('f_kecamatan').value.trim(),
+    wilayah: document.getElementById('f_wilayah').value.trim(),
+    lokasi: document.getElementById('f_lokasi').value.trim(),
+    tanggal_perjadin: formatTanggalIndo(document.getElementById('f_tanggal_perjadin').value),
+    notes,
+    photos,
+    model: state.settings.gemini_model || 'gemini-4-hydrogen'
+  };
+
+  const origLabel = btn.textContent;
+  btn.disabled = true;
+  btn.textContent = '⏳ Menyusun narasi AI...';
+
+  try {
+    let result = null;
+    if (hasGas) {
+      try {
+        const res = await apiPost({ action: 'generateLaporan', data: ctx });
+        if (res && res.ok && res.data) {
+          result = res.data;
+        } else if (localKey) {
+          result = await callGeminiDirectBrowser(ctx, localKey, ctx.model);
+        } else {
+          throw new Error((res && res.error) || 'Apps Script belum dikonfigurasi untuk Gemini AI.');
+        }
+      } catch (gasErr) {
+        if (localKey) {
+          result = await callGeminiDirectBrowser(ctx, localKey, ctx.model);
+        } else {
+          throw gasErr;
+        }
+      }
+    } else {
+      result = await callGeminiDirectBrowser(ctx, localKey, ctx.model);
+    }
+
+    document.getElementById('f_narasi_1').value = result.narasi_1 || '';
+    document.getElementById('f_narasi_2').value = result.narasi_2 || '';
+    document.getElementById('f_narasi_3').value = result.narasi_3 || '';
+    showToast('Narasi laporan berhasil dibuat oleh Gemini AI. Silakan periksa/edit bila perlu.');
+  } catch (err) {
+    showToast('Gagal generate AI: ' + err.message);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = origLabel;
+  }
+}
+
 document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('navLogo').innerHTML = getBpsLogoSvg();
   loadLocalState();
   renderAllUI();
+  updateBiayaPreview();
   if (state.settings.gas_url) syncFromSheet(true);
 
   document.querySelectorAll('.tab-btn').forEach(btn => {
@@ -572,6 +804,7 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   document.getElementById('btnResetForm').addEventListener('click', resetPerjadinForm);
+  document.getElementById('btnGenerateNarasi').addEventListener('click', generateNarasiWithGemini);
   document.getElementById('searchInput').addEventListener('input', renderPerjadinTable);
   document.getElementById('f_biaya').addEventListener('input', updateBiayaPreview);
 
@@ -717,12 +950,16 @@ document.addEventListener('DOMContentLoaded', () => {
       ppk_nama: document.getElementById('s_ppk_nama').value.trim(),
       ppk_nip: document.getElementById('s_ppk_nip').value.trim(),
       bendahara_nama: document.getElementById('s_bendahara_nama').value.trim(),
-      bendahara_nip: document.getElementById('s_bendahara_nip').value.trim()
+      bendahara_nip: document.getElementById('s_bendahara_nip').value.trim(),
+      gemini_api_key: document.getElementById('s_gemini_api_key').value.trim(),
+      gemini_model: document.getElementById('s_gemini_model').value || 'gemini-4-hydrogen'
     };
     saveLocalState();
     if (state.settings.gas_url) {
       try {
-        await apiPost({ action: 'saveSettings', data: state.settings });
+        const sheetSettings = { ...state.settings };
+        delete sheetSettings.gemini_api_key;
+        await apiPost({ action: 'saveSettings', data: sheetSettings });
         await syncFromSheet(true);
         showToast('Pengaturan disimpan & terhubung ke Google Sheet');
       } catch (err) {
