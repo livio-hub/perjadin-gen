@@ -701,7 +701,7 @@ function parseNarasiJson(raw) {
 
 async function callGeminiDirectBrowser(ctx, apiKey, model) {
   const reqBody = buildGeminiLaporanRequest(ctx, model);
-  const url = `https://generativelanguage.googleapis.com/v1/interactions?key=${encodeURIComponent(apiKey)}`;
+  const url = `https://generativelanguage.googleapis.com/v1beta/interactions?key=${encodeURIComponent(apiKey)}`;
   const res = await fetch(url, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
