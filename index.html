@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Sistem Otomatisasi Dokumen Perjadin — BPS Kota Pangkal Pinang</title>
-  <link rel="stylesheet" href="styles.css?v=20261130c" />
+  <link rel="stylesheet" href="styles.css?v=20261204b" />
 </head>
 <body>
   <header class="navbar no-print">
@@ -171,21 +171,38 @@
           <div class="form-grid">
             <div class="form-group col-span-2">
               <label for="f_uraian_biaya">Uraian Biaya *</label>
-              <input type="text" id="f_uraian_biaya" required placeholder="Contoh: Transport lokal konsultasi/supervisi dari tempat asal ke tempat tujuan (PP)" />
+              <input type="text" id="f_uraian_biaya" required value="Transport lokal konsultasi/supervisi dari tempat asal ke tempat tujuan (PP)" placeholder="Contoh: Transport lokal konsultasi/supervisi dari tempat asal ke tempat tujuan (PP)" />
             </div>
             <div class="form-group">
               <label for="f_biaya">Jumlah Biaya (Rp, angka saja) *</label>
-              <input type="number" id="f_biaya" required min="0" step="1000" placeholder="170000" />
+              <input type="number" id="f_biaya" required min="0" step="1000" value="170000" placeholder="170000" />
             </div>
             <div class="form-group">
               <label>Preview Format &amp; Terbilang</label>
-              <div class="preview-pill" id="biayaPreview">Rp 0,- (Nol rupiah)</div>
+              <div class="preview-pill" id="biayaPreview">Rp 170.000,- (Seratus Tujuh Puluh Ribu Rupiah)</div>
             </div>
           </div>
         </div>
 
         <div class="form-section">
           <h3>4. Hasil Pelaksanaan (Laporan Perjadin)</h3>
+          <div class="ai-helper-box">
+            <div class="ai-helper-header">
+              <strong>✨ Asisten AI (Gemini)</strong>
+              <span class="hint">Isi otomatis Poin 1–3 berdasarkan data kegiatan, catatan singkat, dan foto dokumentasi.</span>
+            </div>
+            <div class="form-group">
+              <label for="f_ai_notes">Catatan Singkat Lapangan (Opsional untuk AI)</label>
+              <textarea id="f_ai_notes" rows="2" placeholder="Contoh: Koordinasi dengan sekretaris kelurahan terkait jadwal pendataan, verifikasi 12 sampel usaha, berjalan lancar tanpa kendala."></textarea>
+            </div>
+            <div class="ai-helper-actions">
+              <label class="ai-checkbox">
+                <input type="checkbox" id="f_ai_use_photos" checked />
+                Sertakan foto dokumentasi (jika ada)
+              </label>
+              <button type="button" class="btn btn-primary btn-sm" id="btnGenerateNarasi">✨ Generate Narasi dengan Gemini AI</button>
+            </div>
+          </div>
           <div class="form-grid">
             <div class="form-group col-span-2">
               <label for="f_narasi_1">Poin / Paragraf 1 *</label>
@@ -347,6 +364,19 @@
             <label for="s_bendahara_nip">NIP Bendahara Pengeluaran</label>
             <input type="text" id="s_bendahara_nip" required />
           </div>
+          <hr class="form-divider" />
+          <div class="form-group">
+            <label for="s_gemini_api_key">Gemini API Key (Opsional untuk Mode Lokal)</label>
+            <input type="password" id="s_gemini_api_key" placeholder="Tempel Gemini API Key (AIza...)" autocomplete="off" />
+            <small class="hint">Disimpan hanya di browser Anda (tidak dikirim ke Google Sheet). Jika memakai Google Apps Script, disarankan menyimpan <code>GEMINI_API_KEY</code> di <strong>Script Properties</strong> Apps Script agar aman untuk seluruh tim.</small>
+          </div>
+          <div class="form-group">
+            <label for="s_gemini_model">Model Gemini AI</label>
+            <select id="s_gemini_model">
+              <option value="gemini-4-hydrogen">Gemini 4 Hydrogen (Seimbang &amp; Akurat)</option>
+              <option value="gemini-3.5-flash-lite">Gemini 3.5 Flash-Lite (Cepat &amp; Hemat)</option>
+            </select>
+          </div>
 
           <div class="form-actions">
             <button type="button" class="btn btn-secondary" id="btnTestConn">🔌 Tes Koneksi</button>
@@ -365,6 +395,7 @@
             <li>Di toolbar Apps Script, pilih fungsi <code>setupDatabase</code> lalu klik <strong>Run</strong> (jalankan sekali untuk membuat sheet <code>Data</code>, <code>Master_Pegawai</code>, dan <code>Pengaturan</code> otomatis).</li>
             <li>Klik <strong>Deploy → New deployment → Web app</strong>, atur <em>Execute as: Me</em> dan <em>Who has access: Anyone</em>.</li>
             <li>Salin URL Web App yang muncul dan tempel pada kolom di sebelah kiri, lalu klik <strong>Simpan Pengaturan</strong>.</li>
+            <li><em>(Opsional Fitur Gemini AI untuk Tim):</em> Di Apps Script buka <strong>Project Settings → Script Properties</strong>, tambahkan properti <code>GEMINI_API_KEY</code> berisi API Key dari Google AI Studio.</li>
           </ol>
           <div class="alert-info">
             <strong>Tips:</strong> Aplikasi ini berjalan 100% statis (stand-alone) dan siap di-host gratis di <strong>GitHub Pages</strong>.
@@ -375,10 +406,10 @@
   </main>
 
   <div id="toast" class="toast no-print"></div>
-  <script src="utils.js?v=20261130c"></script>
-  <script src="doc_dpr.js?v=20261130c"></script>
-  <script src="doc_laporan.js?v=20261130c"></script>
-  <script src="doc_pernyataan.js?v=20261130c"></script>
-  <script src="app.js?v=20261130c"></script>
+  <script src="utils.js?v=20261204b"></script>
+  <script src="doc_dpr.js?v=20261204b"></script>
+  <script src="doc_laporan.js?v=20261204b"></script>
+  <script src="doc_pernyataan.js?v=20261204b"></script>
+  <script src="app.js?v=20261204b"></script>
 </body>
 </html>
