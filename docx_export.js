@@ -119,8 +119,8 @@
     const sz = Math.round((opts.sizePt || 11.5) * 2);
     const rPr = [
       `<w:rFonts w:ascii="${xmlEsc(font)}" w:hAnsi="${xmlEsc(font)}" w:cs="${xmlEsc(font)}"/>`,
-      opts.bold ? '<w:b/>' : '',
-      opts.italic ? '<w:i/>' : '',
+      opts.bold ? '<w:b/><w:bCs/>' : '',
+      opts.italic ? '<w:i/><w:iCs/>' : '',
       opts.underline ? '<w:u w:val="single"/>' : '',
       `<w:sz w:val="${sz}"/><w:szCs w:val="${sz}"/>`
     ].join('');
@@ -129,7 +129,6 @@
 
   function wPara(runsXml, opts = {}) {
     const pPr = [];
-    if (opts.align) pPr.push(`<w:jc w:val="${opts.align}"/>`);
     const before = opts.spaceBefore !== undefined ? opts.spaceBefore : 0;
     const after = opts.spaceAfter !== undefined ? opts.spaceAfter : 60;
     const line = opts.line !== undefined ? opts.line : 276; // 1.15x
@@ -139,8 +138,8 @@
       const h = opts.hanging ? ` w:hanging="${opts.hanging}"` : '';
       pPr.push(`<w:ind w:left="${l}"${h}/>`);
     }
-    const pPrXml = pPr.length ? `<w:pPr>${pPr.join('')}</w:pPr>` : '';
-    return `<w:p>${pPrXml}${runsXml || ''}</w:p>`;
+    if (opts.align) pPr.push(`<w:jc w:val="${opts.align}"/>`);
+    return `<w:p><w:pPr>${pPr.join('')}</w:pPr>${runsXml || ''}</w:p>`;
   }
 
   function wPageBreak() {
@@ -170,8 +169,7 @@
     const tcPr = [
       `<w:tcW w:w="${widthTwips}" w:type="dxa"/>`,
       opts.gridSpan ? `<w:gridSpan w:val="${opts.gridSpan}"/>` : '',
-      `<w:tcBorders>${wBorderDef(opts.borders)}</w:tcBorders>`,
-      opts.vAlign ? `<w:vAlign w:val="${opts.vAlign}"/>` : '<w:vAlign w:val="top"/>'
+      `<w:tcBorders>${wBorderDef(opts.borders)}</w:tcBorders>`
     ];
     if (opts.margins) {
       const m = opts.margins;
@@ -179,6 +177,7 @@
         `<w:tcMar><w:top w:w="${m.top ?? 40}" w:type="dxa"/><w:left w:w="${m.left ?? 80}" w:type="dxa"/><w:bottom w:w="${m.bottom ?? 40}" w:type="dxa"/><w:right w:w="${m.right ?? 80}" w:type="dxa"/></w:tcMar>`
       );
     }
+    tcPr.push(`<w:vAlign w:val="${opts.vAlign || 'top'}"/>`);
     return `<w:tc><w:tcPr>${tcPr.join('')}</w:tcPr>${contentXml}</w:tc>`;
   }
 
@@ -186,17 +185,22 @@
     const totalW = colWidthsTwips.reduce((a, b) => a + b, 0);
     const grid = colWidthsTwips.map(w => `<w:gridCol w:w="${w}"/>`).join('');
     const indent = opts.indentLeft ? `<w:tblInd w:w="${opts.indentLeft}" w:type="dxa"/>` : '';
-    const tblBorders = opts.allBorders
-      ? '<w:tblBorders><w:top w:val="single" w:sz="6" w:space="0" w:color="000000"/><w:left w:val="single" w:sz="6" w:space="0" w:color="000000"/><w:bottom w:val="single" w:sz="6" w:space="0" w:color="000000"/><w:right w:val="single" w:sz="6" w:space="0" w:color="000000"/><w:insideH w:val="single" w:sz="6" w:space="0" w:color="000000"/><w:insideV w:val="single" w:sz="6" w:space="0" w:color="000000"/></w:tblBorders>'
-      : '<w:tblBorders><w:top w:val="none"/><w:left w:val="none"/><w:bottom w:val="none"/><w:right w:val="none"/><w:insideH w:val="none"/><w:insideV w:val="none"/></w:tblBorders>';
+    let tblBorders;
+    if (opts.allBorders) {
+      tblBorders = '<w:tblBorders><w:top w:val="single" w:sz="6" w:space="0" w:color="000000"/><w:left w:val="single" w:sz="6" w:space="0" w:color="000000"/><w:bottom w:val="single" w:sz="6" w:space="0" w:color="000000"/><w:right w:val="single" w:sz="6" w:space="0" w:color="000000"/><w:insideH w:val="single" w:sz="6" w:space="0" w:color="000000"/><w:insideV w:val="single" w:sz="6" w:space="0" w:color="000000"/></w:tblBorders>';
+    } else if (opts.bottomBorder) {
+      tblBorders = `<w:tblBorders><w:top w:val="none"/><w:left w:val="none"/><w:bottom w:val="single" w:sz="${opts.bottomBorder}" w:space="0" w:color="000000"/><w:right w:val="none"/><w:insideH w:val="none"/><w:insideV w:val="none"/></w:tblBorders>`;
+    } else {
+      tblBorders = '<w:tblBorders><w:top w:val="none"/><w:left w:val="none"/><w:bottom w:val="none"/><w:right w:val="none"/><w:insideH w:val="none"/><w:insideV w:val="none"/></w:tblBorders>';
+    }
     const cellMar = opts.cellMar || '<w:tblCellMar><w:top w:w="30" w:type="dxa"/><w:left w:w="60" w:type="dxa"/><w:bottom w:w="30" w:type="dxa"/><w:right w:w="60" w:type="dxa"/></w:tblCellMar>';
     return `
       <w:tbl>
         <w:tblPr>
           <w:tblW w:w="${totalW}" w:type="dxa"/>
           ${indent}
-          <w:tblLayout w:type="fixed"/>
           ${tblBorders}
+          <w:tblLayout w:type="fixed"/>
           ${cellMar}
         </w:tblPr>
         <w:tblGrid>${grid}</w:tblGrid>
@@ -259,28 +263,29 @@
   }
 
   function buildKopBpsXml(logoRelId, alamat) {
-    const logoRun = logoRelId ? wImageDrawing(logoRelId, 58, 46, 'LogoBPS') : wRun('');
+    const logoRun = logoRelId ? wImageDrawing(logoRelId, 56, 45, 'LogoBPS') : wRun('');
     const leftCell = wCell(
       wPara(logoRun, { spaceBefore: 0, spaceAfter: 0, line: 240 }),
-      1100,
+      1050,
       {
         vAlign: 'center',
         borders: { bottom: 18 },
-        margins: { top: 0, left: 0, bottom: 80, right: 120 }
+        margins: { top: 0, left: 0, bottom: 90, right: 100 }
       }
     );
     const rightContent = [
-      wPara(wRun('BADAN PUSAT STATISTIK', { font: 'Arial', sizePt: 13, bold: true, italic: true }), { spaceAfter: 10, line: 240 }),
+      wPara(wRun('BADAN PUSAT STATISTIK', { font: 'Arial', sizePt: 13, bold: true, italic: true }), { spaceAfter: 0, line: 240 }),
       wPara(wRun('KOTA PANGKAL PINANG', { font: 'Arial', sizePt: 11.5, bold: true, italic: true }), { spaceAfter: 20, line: 240 }),
       wPara(wRun(alamat, { font: 'Arial', sizePt: 8 }), { spaceAfter: 0, line: 240 })
     ].join('');
-    const rightCell = wCell(rightContent, PAGE_CONTENT_W - 1100, {
+    const rightCell = wCell(rightContent, PAGE_CONTENT_W - 1050, {
       vAlign: 'center',
       borders: { bottom: 18 },
-      margins: { top: 0, left: 40, bottom: 80, right: 0 }
+      margins: { top: 0, left: 60, bottom: 90, right: 0 }
     });
-    return wTable(`<w:tr>${leftCell}${rightCell}</w:tr>`, [1100, PAGE_CONTENT_W - 1100], {
-      cellMar: '<w:tblCellMar><w:top w:w="0" w:type="dxa"/><w:left w:w="0" w:type="dxa"/><w:bottom w:w="60" w:type="dxa"/><w:right w:w="0" w:type="dxa"/></w:tblCellMar>'
+    return wTable(`<w:tr>${leftCell}${rightCell}</w:tr>`, [1050, PAGE_CONTENT_W - 1050], {
+      bottomBorder: 18,
+      cellMar: '<w:tblCellMar><w:top w:w="0" w:type="dxa"/><w:left w:w="0" w:type="dxa"/><w:bottom w:w="80" w:type="dxa"/><w:right w:w="0" w:type="dxa"/></w:tblCellMar>'
     });
   }
 
@@ -575,15 +580,21 @@
   async function renderSvgStringToPngBytes(svgMarkup, widthPx, heightPx) {
     return new Promise((resolve) => {
       try {
-        const svgBase64 = 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(svgMarkup)));
+        const scale = 4;
+        const pxW = widthPx * scale;
+        const pxH = heightPx * scale;
+        const sizedSvg = svgMarkup.replace(
+          '<svg ',
+          `<svg width="${pxW}" height="${pxH}" `
+        );
+        const svgBase64 = 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(sizedSvg)));
         const img = new Image();
         img.onload = () => {
           const canvas = document.createElement('canvas');
-          canvas.width = widthPx * 2;
-          canvas.height = heightPx * 2;
+          canvas.width = pxW;
+          canvas.height = pxH;
           const ctx = canvas.getContext('2d');
-          ctx.scale(2, 2);
-          ctx.drawImage(img, 0, 0, widthPx, heightPx);
+          ctx.drawImage(img, 0, 0, pxW, pxH);
           const parsed = dataUrlToBytes(canvas.toDataURL('image/png'));
           resolve(parsed ? parsed.bytes : null);
         };
@@ -648,7 +659,8 @@
 <w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"
   xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"
   xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"
-  xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main">
+  xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"
+  xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture">
   <w:body>
     ${bodyXml}
     <w:sectPr>
